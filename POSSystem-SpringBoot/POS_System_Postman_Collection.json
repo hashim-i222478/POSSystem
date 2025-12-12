@@ -1,0 +1,457 @@
+{
+  "info": {
+    "_postman_id": "pos-system-collection-001",
+    "name": "POS System API",
+    "description": "Complete API collection for Point-of-Sale System testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"employeeId\", jsonData.employee.employeeId);",
+                  "    pm.environment.set(\"username\", jsonData.employee.username);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"cashier1\",\"password\": \"password123\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee Management",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/employees",
+              "host": ["{{base_url}}"],
+              "path": ["employees"]
+            }
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/employees/{{employeeId}}",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "{{employeeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newcashier\",\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"password\": \"secure123\",\n  \"roleId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees",
+              "host": ["{{base_url}}"],
+              "path": ["employees"]
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Janet\",\n  \"lastName\": \"Johnson\",\n  \"roleId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/{{employeeId}}",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "{{employeeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Deactivate Employee",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/employees/{{employeeId}}",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "{{employeeId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Item Management",
+      "item": [
+        {
+          "name": "Get All Sale Items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/items/sale",
+              "host": ["{{base_url}}"],
+              "path": ["items", "sale"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.environment.set(\"itemId\", jsonData[0].itemId);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Rental Items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/items/rental",
+              "host": ["{{base_url}}"],
+              "path": ["items", "rental"]
+            }
+          }
+        },
+        {
+          "name": "Get Item by Composite Key",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/items/{{itemId}}/SALE",
+              "host": ["{{base_url}}"],
+              "path": ["items", "{{itemId}}", "SALE"]
+            }
+          }
+        },
+        {
+          "name": "Get Low Stock Items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/items/stock/low",
+              "host": ["{{base_url}}"],
+              "path": ["items", "stock", "low"]
+            }
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": 103,\n  \"itemType\": \"SALE\",\n  \"name\": \"Keyboard\",\n  \"unitPrice\": 2000.00,\n  \"quantityOnHand\": 20\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/items",
+              "host": ["{{base_url}}"],
+              "path": ["items"]
+            }
+          }
+        },
+        {
+          "name": "Update Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gaming Keyboard\",\n  \"unitPrice\": 2500.00,\n  \"quantityOnHand\": 25\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/items/{{itemId}}/SALE",
+              "host": ["{{base_url}}"],
+              "path": ["items", "{{itemId}}", "SALE"]
+            }
+          }
+        },
+        {
+          "name": "Adjust Item Quantity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": -5,\n  \"reason\": \"Stock correction\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/items/{{itemId}}/SALE/adjust",
+              "host": ["{{base_url}}"],
+              "path": ["items", "{{itemId}}", "SALE", "adjust"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaction Management",
+      "item": [
+        {
+          "name": "Start Sale Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": {{employeeId}},\n  \"customerId\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/sale/start",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "sale", "start"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"transactionId\", jsonData.transactionId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start Rental Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": {{employeeId}},\n  \"customerId\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/rental/start",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "rental", "start"]
+            }
+          }
+        },
+        {
+          "name": "Start Return Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": {{employeeId}},\n  \"originalTransactionId\": {{transactionId}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/return/start",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "return", "start"]
+            }
+          }
+        },
+        {
+          "name": "Get Transaction Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transactionId}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transactionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Add Item to Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": {{itemId}},\n  \"itemType\": \"SALE\",\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transactionId}}/items",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transactionId}}", "items"]
+            }
+          }
+        },
+        {
+          "name": "Remove Item from Transaction",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transactionId}}/items/{{lineId}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transactionId}}", "items", "{{lineId}}"]
+            }
+          }
+        },
+        {
+          "name": "Apply Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"couponCode\": \"DISCOUNT10\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transactionId}}/coupon",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transactionId}}", "coupon"]
+            }
+          }
+        },
+        {
+          "name": "Complete Transaction",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/transactions/{{transactionId}}/complete",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "{{transactionId}}", "complete"]
+            }
+          }
+        },
+        {
+          "name": "Get Overdue Rentals",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions/rentals/overdue",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", "rentals", "overdue"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "employeeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lineId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "5",
+      "type": "string"
+    }
+  ]
+}
